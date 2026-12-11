@@ -1,0 +1,64 @@
+RANGKUMAN ERROR
+
+A. ERROR YANG MENGHENTIKAN PROGRAM
+
+1. Variabel tanpa tanda $ (proses-pendaftaran-2.php)
+   Kode salah  : sekolah = $_POST['sekolah_asal'];
+   Pesan error : Parse error: syntax error, unexpected token "="
+   Penyebab    : Nama variabel PHP harus diawali $. Tanpa $, "sekolah" dibaca sebagai konstanta sehingga tanda "=" salah tempat.
+   Perbaikan   : $sekolah = $_POST['sekolah_asal'];
+
+2. Password database salah (koneksi.php)
+   Kode salah  : $password = "12345";
+   Pesan error : Access denied for user 'root'@'localhost' (using password: YES)
+   Penyebab    : User root di XAMPP/Laragon biasanya tidak berpassword, sehingga password "12345" tidak cocok.
+   Perbaikan   : Sesuaikan dengan password MySQL, misalnya $password = "";
+
+3. Database belum dibuat (koneksi.php dan calon_siswa.sql)
+   Pesan error : Unknown database 'pendaftaran_siswa' (jika script SQL dijalankan tanpa memilih database: ERROR 1046: No database selected)
+   Penyebab    : Script SQL hanya membuat tabel, bukan databasenya.
+   Perbaikan   : Jalankan CREATE DATABASE pendaftaran_siswa; lalu USE pendaftaran_siswa; sebelum membuat tabel.
+
+4. Halaman tujuan redirect tidak ada (proses-pendaftaran-2.php)
+   Kode        : header('Location: index.php?status=sukses');
+   Pesan error : 404 Not Found
+   Penyebab    : File index.php tidak termasuk dalam file tugas.
+   Perbaikan   : Buat index.php.
+
+5. Nama file beda huruf besar/kecil (koneksi.php)
+   Pesan error : Warning: include(koneksi.php): Failed to open stream: No such file or directory
+   Penyebab    : Daftar tugas menulis Koneksi.php, kode memanggil koneksi.php. Di Linux nama file bersifat case-sensitive.
+   Perbaikan   : Samakan penulisan, sebaiknya huruf kecil semua.
+
+B. ERROR YANG MUNCUL PADA INPUT TERTENTU
+
+6. Jenis kelamin tidak dipilih
+   Pesan error : Warning: Undefined array key "jenis_kelamin"
+   Penyebab    : Radio button yang tidak dipilih tidak terkirim ke server.
+   Perbaikan   : Tambahkan atribut required dan gunakan $_POST['jenis_kelamin'] ?? '' lalu validasi.
+
+7. Input mengandung tanda petik (contoh: Ma'arif)
+   Pesan error : You have an error in your SQL syntax; check the manual ...
+   Penyebab    : Input langsung disisipkan ke query, tanda petik memutus string SQL. Ini juga celah SQL injection.
+   Perbaikan   : Gunakan prepared statement (mysqli_prepare dan mysqli_stmt_bind_param).
+
+8. Data melebihi panjang kolom
+   Pesan error : Data too long for column 'nama' at row 1 (error 1406)
+   Penyebab    : nama dan sekolah_asal maksimal 64 karakter, alamat 255.
+   Perbaikan   : Tambahkan maxlength di form dan validasi panjang di PHP.
+
+9. Output sebelum header()
+   Pesan error : Warning: Cannot modify header information - headers already sent
+   Penyebab    : Ada spasi atau baris kosong di luar tag PHP.
+   Perbaikan   : Hapus spasi di luar tag PHP, dan jangan tulis ?> penutup pada file yang isinya hanya PHP.
+
+C. PELANGGARAN BEST PRACTICE (TANPA PESAN ERROR)
+
+- <DOCTYPE > seharusnya <!DOCTYPE html>; tambahkan juga <html lang="id"> dan <meta charset="UTF-8">.
+- Label for="..." tidak tersambung karena input tidak punya id.
+- Gunakan VALUES (standar SQL), bukan VALUE.
+- Tidak ada exit; setelah header('Location: ...').
+- Collation latin1_swedish_ci sebaiknya diganti utf8mb4.
+- AUTO_INCREMENT=13 adalah sisa ekspor, sebaiknya dihapus.
+- INT(11) sudah usang di MySQL 8, cukup INT.
+- Tidak ada validasi dan sanitasi input.
